@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 #########################################################################################
 # Warning! Remember to clone the csv
 # ------------------------------------------
-csv_name = "alumnes_mim.csv"
+csv_name = "alumnes_mm.csv"
 
 groups_filter = None
 # groups_filter = ["A"] # ["A", "B", "C", "D", "E", "F", "G", "H"]
@@ -29,7 +29,10 @@ export_csv = True
 
 # practica_filter = None
 practica_filter = ["Nom", "Cognoms", "Practica_final_mark", "Exam"]
-# practica_filter = ["Nom", "Cognoms", "Grup_mim","P1", "P2", "P3", "TW1", "TW2", "TW3", "Practica_final_mark", "Exam"]
+# practica_filter = ["Nom", "Cognoms", "Grup_mm","P1", "P2", "P3", "TW1", "TW2", "TW3", "Practica_final_mark", "Exam"]
+
+# Print histogram of exam marks
+print_hist = True
 
 # Weigths
 # ------------------------------------------
@@ -107,15 +110,17 @@ groups_marks = {
 # Main
 #
 #########################################################################################
+# Load df
 df = pd.read_csv(csv_name)
 
-print(f"Mitjana: {df['Exam'].describe()}")
-# print(df["Exam"].round(1).mode())
-print(f"Taxa de Suspensos {len(df[df['Exam'] < 5])/len(df):.3}")
+# Print Exam stats
+print("Exam Stats ---")
+print(df['Exam'].describe().round(2))
+print(f"Fail Rate {len(df[df['Exam'] < 5])/len(df):.3}")
+print("------------------")
 print(df[df["Exam"] < 5][["Nom", "Cognoms", "Exam"]])
 print("------------------")
-df["Exam"].hist(bins=10)
-plt.show()
+
 # Calculate Practica Marks
 # ------------------------------------------
 # Test weights
@@ -127,7 +132,7 @@ if round(sum_weights_practica, round_dec) != 1:
 # Assign marks to groups
 for group, marks in groups_marks.items():
     for practice, mark in marks.items():
-        df.loc[df["Grup_mim"] == group, practice] = mark
+        df.loc[df["Grup_mm"] == group, practice] = mark
 
 # Calculate final mark
 df["Practica_final_mark"] = 0
@@ -141,9 +146,9 @@ df["Practica_final_mark"] = df["Practica_final_mark"].round(round_dec) # Needs t
 
 if groups_filter:
     if practica_filter:
-        print(df[practica_filter][df["Grup_mim"].isin(groups_filter)])
+        print(df[practica_filter][df["Grup_mm"].isin(groups_filter)])
     else:
-        print(df[df["Grup_mim"].isin(groups_filter)])
+        print(df[df["Grup_mm"].isin(groups_filter)])
 else:
     if practica_filter:
         print(df[practica_filter])
@@ -156,6 +161,19 @@ if export_csv:
     else:
         df.to_csv("notes_" + csv_name, index=False)
 
+if print_hist:
+    df["Exam"].hist(bins=10, range=(0,10))
+
+    plt.xticks(range(0, 11, 1))
+    plt.yticks(range(0, 11, 1))
+
+    plt.xlim(0, 10)
+
+    plt.xlabel("Exam Mark")
+    plt.ylabel("Number of Students")
+    plt.title("Distribution of Exam Marks")
+
+    plt.show()
 #########################################################################################
 #
 # / Main
